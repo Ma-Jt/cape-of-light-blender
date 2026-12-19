@@ -1,0 +1,42 @@
+name: Publish v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Ma-Jt/cape-of-light-blender' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the finished file and publish the first stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'v1.0.0 already exists. Leaving it intact.'
+            exit 0
+          fi
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/%E6%99%B4%E5%B2%AC%E7%81%AF%E5%A1%94.blend?ref=$GITHUB_SHA" > 'Cape-of-Light.blend'
+          echo '4d70de4b6c1e1cf7bce3e85de95005502818545034295e412f6b6d48bff067b4  Cape-of-Light.blend' | sha256sum --check
+          cat > notes.md <<'NOTES'
+          **[Cape-of-Light.blend](https://github.com/Ma-Jt/cape-of-light-blender/releases/download/v1.0.0/Cape-of-Light.blend)**（410 KiB）
+          
+          用 Blender 打开，建议使用 5.3 或更新版本。无需解压。
+          
+          一座红白相间的灯塔立在岩石小岛上，身旁是红顶小屋，木栈桥一直伸到帆船旁。
+          
+          [图文介绍](https://github.com/Ma-Jt/cape-of-light-blender#readme)
+          
+          <details><summary>SHA-256</summary>
+          
+          `4d70de4b6c1e1cf7bce3e85de95005502818545034295e412f6b6d48bff067b4`
+          
+          </details>
+          NOTES
+          gh release create v1.0.0 'Cape-of-Light.blend' --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title '晴岬灯塔 · Cape of Light · v1.0.0' --notes-file notes.md
