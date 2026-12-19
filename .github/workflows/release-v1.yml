@@ -22,7 +22,7 @@ jobs:
             echo 'v1.0.0 already exists. Leaving it intact.'
             exit 0
           fi
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/%E6%99%B4%E5%B2%AC%E7%81%AF%E5%A1%94.blend?ref=$GITHUB_SHA" > 'Cape-of-Light.blend'
+          curl --fail --silent --show-error --retry 3 -H 'Accept: application/vnd.github.raw+json' -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/%E6%99%B4%E5%B2%AC%E7%81%AF%E5%A1%94.blend?ref=$GITHUB_SHA" > 'Cape-of-Light.blend'
           echo '4d70de4b6c1e1cf7bce3e85de95005502818545034295e412f6b6d48bff067b4  Cape-of-Light.blend' | sha256sum --check
           cat > notes.md <<'NOTES'
           **[Cape-of-Light.blend](https://github.com/Ma-Jt/cape-of-light-blender/releases/download/v1.0.0/Cape-of-Light.blend)**（410 KiB）
